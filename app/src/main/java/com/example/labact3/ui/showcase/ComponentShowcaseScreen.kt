@@ -1,61 +1,103 @@
-package com.example.labact3.ui.theme
+package com.example.labact3.ui.showcase
 
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
-import androidx.compose.ui.graphics.Color
+import android.os.Build
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.example.labact3.ui.components.KitButton
+import com.example.labact3.ui.components.KitButtonStyle
+import com.example.labact3.ui.components.KitCard
+import com.example.labact3.ui.components.KitRatingBar
+import com.example.labact3.ui.components.KitTextField
+import com.example.labact3.ui.components.Status
+import com.example.labact3.ui.components.StatusChip
 
-val primaryLight = Color(0xFF3A5BA9)
-val onPrimaryLight = Color(0xFFFFFFFF)
-val primaryContainerLight = Color(0xFFDAE2FF)
-val onPrimaryContainerLight = Color(0xFF001848)
-val secondaryLight = Color(0xFF585E71)
-val onSecondaryLight = Color(0xFFFFFFFF)
-val secondaryContainerLight = Color(0xFFDCE2F9)
-val onSecondaryContainerLight = Color(0xFF151B2C)
-val tertiaryLight = Color(0xFF735572)
-val onTertiaryLight = Color(0xFFFFFFFF)
-val tertiaryContainerLight = Color(0xFFFED7FA)
-val onTertiaryContainerLight = Color(0xFF2B122C)
+@Composable
+fun ComponentShowcaseScreen(
+    useDynamic: Boolean,
+    onDynamicChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var name by rememberSaveable { mutableStateOf("") }
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    var status by rememberSaveable { mutableStateOf(Status.Pending) }
+    var rating by rememberSaveable { mutableIntStateOf(3) }
 
-val primaryDark = Color(0xFFB1C5FF)
-val onPrimaryDark = Color(0xFF002C71)
-val primaryContainerDark = Color(0xFF1E438F)
-val onPrimaryContainerDark = Color(0xFFDAE2FF)
-val secondaryDark = Color(0xFFC0C6DC)
-val onSecondaryDark = Color(0xFF2A3042)
-val secondaryContainerDark = Color(0xFF404659)
-val onSecondaryContainerDark = Color(0xFFDCE2F9)
-val tertiaryDark = Color(0xFFE0BBDD)
-val onTertiaryDark = Color(0xFF412742)
-val tertiaryContainerDark = Color(0xFF593D59)
-val onTertiaryContainerDark = Color(0xFFFED7FA)
+    val dynamicSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
-val LightColors = lightColorScheme(
-    primary = primaryLight,
-    onPrimary = onPrimaryLight,
-    primaryContainer = primaryContainerLight,
-    onPrimaryContainer = onPrimaryContainerLight,
-    secondary = secondaryLight,
-    onSecondary = onSecondaryLight,
-    secondaryContainer = secondaryContainerLight,
-    onSecondaryContainer = onSecondaryContainerLight,
-    tertiary = tertiaryLight,
-    onTertiary = onTertiaryLight,
-    tertiaryContainer = tertiaryContainerLight,
-    onTertiaryContainer = onTertiaryContainerLight
-)
+    Scaffold(modifier = modifier) { padding ->
+        Column(
+            modifier = Modifier
+                .padding(padding)
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text("Component Kit", style = MaterialTheme.typography.headlineMedium)
 
-val DarkColors = darkColorScheme(
-    primary = primaryDark,
-    onPrimary = onPrimaryDark,
-    primaryContainer = primaryContainerDark,
-    onPrimaryContainer = onPrimaryContainerDark,
-    secondary = secondaryDark,
-    onSecondary = onSecondaryDark,
-    secondaryContainer = secondaryContainerDark,
-    onSecondaryContainer = onSecondaryContainerDark,
-    tertiary = tertiaryDark,
-    onTertiary = onTertiaryDark,
-    tertiaryContainer = tertiaryContainerDark,
-    onTertiaryContainer = onTertiaryContainerDark
-)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Dynamic color", Modifier.weight(1f))
+                Switch(
+                    checked = useDynamic && dynamicSupported,
+                    onCheckedChange = onDynamicChange,
+                    enabled = dynamicSupported
+                )
+            }
+
+            KitTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = "Your name",
+                errorMessage = if (name.length > 20) "Maximum 20 characters" else null
+            )
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                KitButton(
+                    text = "Next status",
+                    onClick = {
+                        status = Status.entries[(status.ordinal + 1) % Status.entries.size]
+                    }
+                )
+                KitButton(
+                    text = "Reset",
+                    onClick = { status = Status.Pending },
+                    style = KitButtonStyle.Outlined
+                )
+            }
+
+            KitCard(
+                title = "Lab 2-D",
+                subtitle = "Tap to see details",
+                expanded = expanded,
+                onExpandedChange = { expanded = it },
+                trailing = { StatusChip(status) }
+            ) {
+                Text("Hello, ${name.ifBlank { "student" }}! This card reads only from MaterialTheme.")
+            }
+
+            Column {
+                Text("Rate this component kit:", style = MaterialTheme.typography.titleMedium)
+                KitRatingBar(
+                    rating = rating,
+                    onRatingChange = { rating = it }
+                )
+            }
+        }
+    }
+}
